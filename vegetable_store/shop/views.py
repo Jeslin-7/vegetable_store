@@ -4,6 +4,9 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
+from django.contrib.admin.views.decorators import staff_member_required
+from django.db.models import Sum, Count
+from django.contrib.auth.models import User
 
 def home(request):
     query = request.GET.get('q')
@@ -38,6 +41,7 @@ def product_detail(request, veg_id):
 @login_required
 def add_to_cart(request, veg_id):
     vegetable = get_object_or_404(Vegetable, id=veg_id)
+    quantity = int(request.POST.get('quantity', 1))
 
     cart_item, created = Cart.objects.get_or_create(
         user=request.user,
@@ -45,9 +49,11 @@ def add_to_cart(request, veg_id):
     )
 
     if not created:
-        cart_item.quantity += 1
-        cart_item.save()
+        cart_item.quantity += quantity
+    else:
+        cart_item.quantity = quantity
 
+    cart_item.save()
     return redirect('cart')
 
 
@@ -114,3 +120,66 @@ def register(request):
         form = UserCreationForm()
 
     return render(request, 'register_page.html', {'form': form})
+
+
+@login_required
+def profile(request):
+    return render(request, 'profile.html')
+
+from django.contrib import messages
+
+@login_required
+def checkout(request):
+    items = Cart.objects.filter(user=request.user)
+    total = sum(item.total_price() for item in items)
+
+    if request.method == "POST":
+        payment_method = request.POST.get("payment_method")
+
+        if not payment_method:
+            messages.error(request, "Please select a payment method.")
+            return redirect("checkout")
+
+        # Create Orders
+        for item in items:
+            Order.objects.create(
+                user=request.user,
+                vegetable=item.vegetable,
+                quantity=item.quantity,
+                total_price=item.total_price()
+            )
+
+        items.delete()
+
+        return render(request, "payment_success.html", {
+            "total": total,
+            "payment_method": payment_method
+        })
+
+    return render(request, "checkout.html", {
+        "items": items,
+        "total": total
+    })
+
+@staff_member_required
+def admin_analytics(request):
+
+    total_users = User.objects.count()
+    total_orders = Order.objects.count()
+    total_revenue = Order.objects.aggregate(Sum('total_price'))['total_price__sum'] or 0
+
+    best_selling = (
+        Order.objects
+        .values('vegetable__name')
+        .annotate(total_sold=Sum('quantity'))
+        .order_by('-total_sold')[:5]
+    )
+
+    context = {
+        'total_users': total_users,
+        'total_orders': total_orders,
+        'total_revenue': total_revenue,
+        'best_selling': best_selling,
+    }
+
+    return render(request, "admin_analytics.html", context)

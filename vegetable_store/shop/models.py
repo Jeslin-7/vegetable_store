@@ -35,3 +35,5 @@ class Order(models.Model):
     quantity = models.IntegerField()
     total_price = models.FloatField()
     ordered_at = models.DateTimeField(auto_now_add=True)
+
+rating = models.IntegerField(default=5)

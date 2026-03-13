@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #198754, #20c997);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .stat-card {
+            border-radius: 15px;
+            transition: 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .table-card {
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .icon {
+            font-size: 28px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <!-- Header -->
+    <div class="dashboard-header mb-5 text-center">
+        <h2>📊 Admin Analytics Dashboard</h2>
+        <p class="mb-0">Overview of your store performance</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card stat-card p-4 text-center bg-white">
+                <div class="icon text-primary">👥</div>
+                <h6 class="mt-2">Total Users</h6>
+                <div class="stat-number text-primary">{{ total_users }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card stat-card p-4 text-center bg-white">
+                <div class="icon text-success">📦</div>
+                <h6 class="mt-2">Total Orders</h6>
+                <div class="stat-number text-success">{{ total_orders }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card stat-card p-4 text-center bg-white">
+                <div class="icon text-danger">💰</div>
+                <h6 class="mt-2">Total Revenue</h6>
+                <div class="stat-number text-danger">₹ {{ total_revenue }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Best Selling Table -->
+    <div class="card table-card p-4 mt-5 bg-white">
+        <h4 class="mb-4">🔥 Top 5 Best Selling Products</h4>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-success">
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Total Sold</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in best_selling %}
+                    <tr>
+                        <td>{{ item.vegetable__name }}</td>
+                        <td><span class="badge bg-success">{{ item.total_sold }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2" class="text-center text-muted">
+                            No sales data available
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
